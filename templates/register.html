@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Register — EcoSort{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-6 col-lg-5">
+
+      <div class="auth-card">
+        <div class="auth-header text-center mb-4">
+          <div class="auth-icon mb-3">🌱</div>
+          <h1 class="h3 fw-bold">Create account</h1>
+          <p class="text-muted small">Join EcoSort and start classifying e-waste</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('register') }}" novalidate>
+          <div class="mb-3">
+            <label class="form-label fw-medium" for="username">Username</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-person"></i></span>
+              <input type="text" class="form-control" id="username" name="username"
+                     placeholder="ecowarrior" required minlength="3"/>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-medium" for="email">Email</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+              <input type="email" class="form-control" id="email" name="email"
+                     placeholder="you@email.com" required/>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-medium" for="password">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <input type="password" class="form-control" id="password" name="password"
+                     placeholder="Min 6 characters" required minlength="6"/>
+              <button class="btn btn-outline-secondary" type="button" id="togglePwd" tabindex="-1">
+                <i class="bi bi-eye" id="eyeIcon"></i>
+              </button>
+            </div>
+            <!-- Strength bar -->
+            <div class="mt-2">
+              <div class="progress" style="height:4px;">
+                <div class="progress-bar" id="strengthBar" role="progressbar" style="width:0%"></div>
+              </div>
+              <small id="strengthLabel" class="text-muted"></small>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-medium" for="confirm_password">Confirm Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+              <input type="password" class="form-control" id="confirm_password" name="confirm_password"
+                     placeholder="Repeat password" required/>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 btn-lg fw-semibold">
+            <i class="bi bi-person-plus me-2"></i>Create Account
+          </button>
+        </form>
+
+        <p class="text-center mt-4 text-muted small">
+          Already have an account?
+          <a href="{{ url_for('login') }}" class="link-green fw-medium">Sign in</a>
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Password visibility toggle
+  document.getElementById('togglePwd').addEventListener('click', () => {
+    const pwd  = document.getElementById('password');
+    const icon = document.getElementById('eyeIcon');
+    pwd.type   = pwd.type === 'password' ? 'text' : 'password';
+    icon.className = pwd.type === 'text' ? 'bi bi-eye-slash' : 'bi bi-eye';
+  });
+
+  // Strength meter
+  document.getElementById('password').addEventListener('input', function () {
+    const v = this.value;
+    let score = 0;
+    if (v.length >= 6)  score++;
+    if (v.length >= 10) score++;
+    if (/[A-Z]/.test(v)) score++;
+    if (/[0-9]/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+    const bar   = document.getElementById('strengthBar');
+    const label = document.getElementById('strengthLabel');
+    const pct   = score * 20;
+    const colors = ['','#ef4444','#f97316','#eab308','#22c55e','#16a34a'];
+    const words  = ['','Very Weak','Weak','Fair','Strong','Very Strong'];
+    bar.style.width      = pct + '%';
+    bar.style.background = colors[score] || '#e5e7eb';
+    label.textContent    = score ? words[score] : '';
+  });
+</script>
+{% endblock %}

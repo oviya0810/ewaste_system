@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — EcoSort{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Hero greeting -->
+  <div class="page-hero mb-5">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <p class="eyebrow mb-1">Welcome back,</p>
+        <h1 class="display-5 fw-bold mb-2">{{ current_user.username }} 👋</h1>
+        <p class="lead text-muted mb-4">
+          Track your e-waste classifications and help protect the environment.
+        </p>
+        <a href="{{ url_for('upload') }}" class="btn btn-primary btn-lg px-4">
+          <i class="bi bi-cloud-upload me-2"></i>Classify New Image
+        </a>
+      </div>
+      <div class="col-lg-5 text-end d-none d-lg-block">
+        <div class="hero-illustration">♻️</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats cards -->
+  <div class="row g-4 mb-5">
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-blue-soft">📤</div>
+        <div class="stat-value">{{ total }}</div>
+        <div class="stat-label">Total Uploads</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-green-soft">✅</div>
+        <div class="stat-value">{{ classified }}</div>
+        <div class="stat-label">Classified</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon bg-orange-soft">📂</div>
+        <div class="stat-value">{{ cat_counts|length }}</div>
+        <div class="stat-label">Categories Found</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <a href="{{ url_for('centers') }}" class="stretched-link"></a>
+        <div class="stat-icon bg-purple-soft">📍</div>
+        <div class="stat-value">8</div>
+        <div class="stat-label">Recycling Centers</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart + Recent uploads -->
+  <div class="row g-4 mb-5">
+    <!-- Donut chart -->
+    <div class="col-lg-5">
+      <div class="card-section h-100">
+        <h2 class="section-title mb-4">Category Breakdown</h2>
+        {% if cat_counts %}
+        <div class="chart-wrap">
+          <canvas id="catChart"></canvas>
+        </div>
+        {% else %}
+        <div class="empty-state py-5">
+          <div class="empty-icon">📊</div>
+          <p>No data yet. Upload your first image!</p>
+          <a href="{{ url_for('upload') }}" class="btn btn-sm btn-primary mt-2">Start Classifying</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Recent uploads -->
+    <div class="col-lg-7">
+      <div class="card-section h-100">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h2 class="section-title mb-0">Recent Uploads</h2>
+          <a href="{{ url_for('history') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+        </div>
+        {% if recent %}
+        <div class="recent-list">
+          {% for u in recent %}
+          <a href="{{ url_for('result', upload_id=u.id) }}" class="recent-item">
+            <div class="recent-thumb">
+              <img src="{{ url_for('static', filename='') }}../uploads/{{ u.filename }}"
+                   alt="{{ u.original_name }}"
+                   onerror="this.src='{{ url_for('static', filename='img/placeholder.svg') }}'"/>
+            </div>
+            <div class="recent-info">
+              <div class="recent-name">{{ u.original_name }}</div>
+              <div class="d-flex gap-2 align-items-center mt-1">
+                <span class="badge-category">{{ u.category or 'Processing…' }}</span>
+                {% if u.confidence %}
+                <span class="text-muted small">{{ u.confidence }}% confidence</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="recent-date text-muted small">
+              {{ u.uploaded_at.strftime('%b %d') }}
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state py-4">
+          <div class="empty-icon">🗂️</div>
+          <p>No uploads yet. Classify your first item!</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick-start guide (shown only when no uploads) -->
+  {% if total == 0 %}
+  <div class="card-section mb-4">
+    <h2 class="section-title mb-4">How it works</h2>
+    <div class="row g-4">
+      {% for step, icon, text in [
+        ('1', '📸', 'Take a photo of your e-waste item — phone, battery, cable, etc.'),
+        ('2', '🤖', 'Our CNN model classifies the item into one of 10 e-waste categories.'),
+        ('3', '♻️', 'Receive hazard level, recycling method, and the nearest drop-off center.'),
+      ] %}
+      <div class="col-md-4">
+        <div class="how-step">
+          <div class="step-num">{{ step }}</div>
+          <div class="step-icon">{{ icon }}</div>
+          <p class="step-text">{{ text }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if cat_counts %}
+<script>
+const labels = {{ cat_counts.keys()|list|tojson }};
+const data   = {{ cat_counts.values()|list|tojson }};
+const COLORS  = [
+  '#2d6a4f','#40916c','#52b788','#74c69d','#95d5b2',
+  '#b7e4c7','#1b4332','#081c15','#d8f3dc','#e76f51'
+];
+
+new Chart(document.getElementById('catChart'), {
+  type: 'doughnut',
+  data: {
+    labels,
+    datasets: [{ data, backgroundColor: COLORS, borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 16, font: { size: 12 } } },
+      tooltip: { callbacks: {
+        label: (ctx) => ` ${ctx.label}: ${ctx.parsed} item${ctx.parsed !== 1 ? 's' : ''}`
+      }}
+    },
+    cutout: '62%'
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

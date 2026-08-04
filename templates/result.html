@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Result — {{ record.category }} — EcoSort{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Back nav -->
+  <div class="mb-4">
+    <a href="{{ url_for('upload') }}" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Classify Another
+    </a>
+    <a href="{{ url_for('history') }}" class="btn btn-sm btn-outline-secondary ms-2">
+      <i class="bi bi-clock-history me-1"></i>History
+    </a>
+  </div>
+
+  <!-- ── Result hero ── -->
+  <div class="result-hero mb-5">
+    <div class="row align-items-center g-4">
+
+      <!-- Uploaded image -->
+      <div class="col-md-4 text-center">
+        <div class="result-image-wrap">
+          <img src="{{ url_for('static', filename='') }}../uploads/{{ record.filename }}"
+               class="result-image"
+               alt="{{ record.original_name }}"
+               onerror="this.src='{{ url_for('static', filename='img/placeholder.svg') }}'"/>
+        </div>
+        <div class="text-muted small mt-2">{{ record.original_name }}</div>
+      </div>
+
+      <!-- Classification summary -->
+      <div class="col-md-8">
+        <p class="eyebrow mb-1">Classification Result</p>
+        <h1 class="display-5 fw-bold mb-3">
+          {{ rec.icon }} {{ record.category }}
+        </h1>
+
+        <!-- Confidence -->
+        <div class="mb-3">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="fw-medium">Confidence</span>
+            <span class="fw-bold text-success">{{ record.confidence }}%</span>
+          </div>
+          <div class="progress" style="height:10px;border-radius:8px;">
+            <div class="progress-bar bg-success" role="progressbar"
+                 style="width: {{ record.confidence }}%;border-radius:8px;"
+                 aria-valuenow="{{ record.confidence }}" aria-valuemin="0" aria-valuemax="100">
+            </div>
+          </div>
+        </div>
+
+        <!-- Hazard badge -->
+        <div class="mb-4">
+          <span class="hazard-badge hazard-{{ rec.hazard_color }}">
+            <i class="bi bi-{% if rec.hazard_color == 'danger' %}exclamation-triangle-fill{% elif rec.hazard_color == 'warning' %}exclamation-circle-fill{% else %}check-circle-fill{% endif %} me-2"></i>
+            {{ rec.hazard_level }} Hazard
+          </span>
+        </div>
+
+        <!-- Materials -->
+        <p class="fw-medium mb-2">Key Materials:</p>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          {% for m in rec.materials %}
+          <span class="material-chip">{{ m }}</span>
+          {% endfor %}
+        </div>
+
+        <div class="text-muted small">
+          <i class="bi bi-calendar3 me-1"></i>
+          Classified {{ record.uploaded_at.strftime('%B %d, %Y at %H:%M') }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Recommendation cards ── -->
+  <div class="row g-4 mb-5">
+
+    <!-- Recycling method -->
+    <div class="col-md-6">
+      <div class="rec-card">
+        <div class="rec-card-icon">♻️</div>
+        <h2 class="rec-card-title">Recycling Method</h2>
+        <p class="rec-card-body">{{ rec.recycling_method }}</p>
+      </div>
+    </div>
+
+    <!-- Environmental impact -->
+    <div class="col-md-6">
+      <div class="rec-card rec-card-orange">
+        <div class="rec-card-icon">🌍</div>
+        <h2 class="rec-card-title">Environmental Impact</h2>
+        <p class="rec-card-body">{{ rec.environmental_impact }}</p>
+      </div>
+    </div>
+
+    <!-- Recyclable materials -->
+    <div class="col-md-6">
+      <div class="rec-card rec-card-blue">
+        <div class="rec-card-icon">🔩</div>
+        <h2 class="rec-card-title">Recoverable Materials</h2>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          {% for m in rec.recyclable_materials %}
+          <span class="material-chip material-chip-blue">{{ m }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Safety precautions -->
+    <div class="col-md-6">
+      <div class="rec-card rec-card-red">
+        <div class="rec-card-icon">⚠️</div>
+        <h2 class="rec-card-title">Safety Precautions</h2>
+        <ul class="rec-list mt-2">
+          {% for p in rec.safety_precautions %}
+          <li>{{ p }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Nearest centers CTA ── -->
+  <div class="centers-cta mb-5">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <h2 class="fw-bold mb-1">Find the nearest recycling center</h2>
+        <p class="text-muted mb-0">
+          Drop off your <strong>{{ record.category }}</strong> at a certified facility near you.
+        </p>
+      </div>
+      <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{{ url_for('centers') }}" class="btn btn-primary btn-lg px-4">
+          <i class="bi bi-geo-alt me-2"></i>Show Centers
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

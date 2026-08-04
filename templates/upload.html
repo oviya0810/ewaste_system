@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Classify E-Waste — EcoSort{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+
+      <div class="page-header mb-5 text-center">
+        <h1 class="display-6 fw-bold">Classify Your E-Waste</h1>
+        <p class="text-muted lead">
+          Upload a clear image and our AI will identify the waste type and recommend safe recycling steps.
+        </p>
+      </div>
+
+      <div class="card-section">
+        <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data" id="uploadForm">
+
+          <!-- Drop zone -->
+          <div class="drop-zone" id="dropZone">
+            <input type="file" name="image" id="fileInput" accept=".jpg,.jpeg,.png" hidden required/>
+            <div class="drop-content" id="dropContent">
+              <div class="drop-icon">📁</div>
+              <p class="drop-title fw-semibold mb-1">Drag &amp; drop your image here</p>
+              <p class="text-muted small mb-3">JPG, JPEG or PNG · max 16 MB</p>
+              <button type="button" class="btn btn-outline-primary px-4" id="browseBtn">
+                Browse Files
+              </button>
+            </div>
+            <!-- Preview -->
+            <div id="previewWrap" class="d-none">
+              <img id="previewImg" class="drop-preview" alt="Preview"/>
+              <div class="preview-overlay">
+                <button type="button" class="btn btn-sm btn-light" id="changeBtn">
+                  <i class="bi bi-arrow-repeat"></i> Change
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- File info -->
+          <div id="fileInfo" class="file-info mt-3 d-none">
+            <i class="bi bi-file-image text-success me-2"></i>
+            <span id="fileName"></span>
+            <span id="fileSize" class="text-muted ms-2 small"></span>
+          </div>
+
+          <!-- Submit -->
+          <div class="mt-4 text-center">
+            <button type="submit" class="btn btn-primary btn-lg px-5 fw-semibold" id="submitBtn" disabled>
+              <span class="submit-text"><i class="bi bi-cpu me-2"></i>Analyse Image</span>
+              <span class="spinner-border spinner-border-sm d-none" id="spinner" role="status"></span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Categories reference -->
+      <div class="card-section mt-4">
+        <h2 class="section-title mb-3">Supported E-Waste Categories</h2>
+        <div class="row g-2">
+          {% for icon, label in [
+            ('🔋','Battery'), ('🖥️','PCB'), ('📱','Mobile Phone'), ('💻','Laptop'),
+            ('🔌','Charger'), ('🔗','Cable'), ('⌨️','Keyboard'), ('🖱️','Mouse'),
+            ('🖥️','Monitor'), ('♻️','Other E-Waste')
+          ] %}
+          <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+            <div class="category-chip">
+              <span class="chip-icon">{{ icon }}</span>
+              <span class="chip-label">{{ label }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const dropZone  = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const browseBtn = document.getElementById('browseBtn');
+const changeBtn = document.getElementById('changeBtn');
+const dropContent = document.getElementById('dropContent');
+const previewWrap = document.getElementById('previewWrap');
+const previewImg  = document.getElementById('previewImg');
+const fileInfo    = document.getElementById('fileInfo');
+const fileName    = document.getElementById('fileName');
+const fileSize    = document.getElementById('fileSize');
+const submitBtn   = document.getElementById('submitBtn');
+const spinner     = document.getElementById('spinner');
+const submitText  = document.querySelector('.submit-text');
+
+browseBtn.addEventListener('click', () => fileInput.click());
+changeBtn.addEventListener('click', () => { fileInput.value = ''; showDrop(); });
+
+// Drag events
+['dragenter','dragover'].forEach(e => dropZone.addEventListener(e, ev => { ev.preventDefault(); dropZone.classList.add('drag-over'); }));
+['dragleave','drop'].forEach(e => dropZone.addEventListener(e, () => dropZone.classList.remove('drag-over')));
+dropZone.addEventListener('drop', ev => {
+  ev.preventDefault();
+  const f = ev.dataTransfer.files[0];
+  if (f) handleFile(f);
+});
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files[0]) handleFile(fileInput.files[0]);
+});
+
+function handleFile(f) {
+  const allowed = ['image/jpeg', 'image/jpg', 'image/png'];
+  if (!allowed.includes(f.type)) {
+    alert('Only JPG, JPEG and PNG files are accepted.');
+    return;
+  }
+  if (f.size > 16 * 1024 * 1024) {
+    alert('File exceeds 16 MB limit.');
+    return;
+  }
+  // Transfer to input if dropped
+  const dt = new DataTransfer();
+  dt.items.add(f);
+  fileInput.files = dt.files;
+
+  // Preview
+  const reader = new FileReader();
+  reader.onload = e => {
+    previewImg.src = e.target.result;
+    dropContent.classList.add('d-none');
+    previewWrap.classList.remove('d-none');
+  };
+  reader.readAsDataURL(f);
+
+  // File info
+  fileName.textContent = f.name;
+  fileSize.textContent = `(${(f.size / 1024).toFixed(1)} KB)`;
+  fileInfo.classList.remove('d-none');
+  submitBtn.disabled = false;
+}
+
+function showDrop() {
+  previewWrap.classList.add('d-none');
+  dropContent.classList.remove('d-none');
+  fileInfo.classList.add('d-none');
+  submitBtn.disabled = true;
+}
+
+// Show spinner on submit
+document.getElementById('uploadForm').addEventListener('submit', () => {
+  submitText.classList.add('d-none');
+  spinner.classList.remove('d-none');
+  submitBtn.disabled = true;
+});
+</script>
+{% endblock %}

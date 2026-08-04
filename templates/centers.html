@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Recycling Centers — EcoSort{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header mb-5">
+    <h1 class="display-6 fw-bold">Recycling Centers</h1>
+    <p class="text-muted lead">Certified e-waste collection and recycling facilities near you.</p>
+  </div>
+
+  <!-- Location detect bar -->
+  <div class="locate-bar mb-5">
+    <div class="row align-items-center g-3">
+      <div class="col-md-8">
+        <p class="mb-0 fw-medium">
+          <i class="bi bi-geo-alt-fill me-2 text-success"></i>
+          Allow location access to sort centers by distance
+        </p>
+      </div>
+      <div class="col-md-4 text-md-end">
+        <button class="btn btn-primary" id="locateBtn">
+          <i class="bi bi-crosshair me-2"></i>Use My Location
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Centers grid -->
+  <div class="row g-4" id="centersGrid">
+    {% for c in centers %}
+    <div class="col-md-6 col-lg-4">
+      <div class="center-card">
+        <div class="center-card-header">
+          <div class="center-icon">♻️</div>
+          <div>
+            <h3 class="center-name">{{ c.name }}</h3>
+            <p class="center-city text-muted mb-0">
+              <i class="bi bi-geo-alt me-1"></i>{{ c.city }}, {{ c.state }}
+            </p>
+          </div>
+        </div>
+
+        {% if c.distance is defined and c.distance is not none %}
+        <div class="distance-badge mb-3">
+          <i class="bi bi-signpost-2 me-1"></i>{{ c.distance }} km away
+        </div>
+        {% endif %}
+
+        <div class="center-detail mb-2">
+          <i class="bi bi-map me-2 text-muted"></i>{{ c.address }}, {{ c.city }}
+        </div>
+        {% if c.phone %}
+        <div class="center-detail mb-2">
+          <i class="bi bi-telephone me-2 text-muted"></i>
+          <a href="tel:{{ c.phone }}">{{ c.phone }}</a>
+        </div>
+        {% endif %}
+        {% if c.email %}
+        <div class="center-detail mb-3">
+          <i class="bi bi-envelope me-2 text-muted"></i>
+          <a href="mailto:{{ c.email }}">{{ c.email }}</a>
+        </div>
+        {% endif %}
+
+        <!-- Accepted categories -->
+        <p class="fw-medium small mb-2">Accepts:</p>
+        <div class="d-flex flex-wrap gap-1 mb-3">
+          {% for cat in c.accepts.split(',') %}
+          <span class="accept-chip">{{ cat.strip() }}</span>
+          {% endfor %}
+        </div>
+
+        {% if c.website %}
+        <a href="{{ c.website }}" target="_blank" rel="noopener"
+           class="btn btn-sm btn-outline-success w-100">
+          <i class="bi bi-box-arrow-up-right me-1"></i>Visit Website
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Nearest-center list loaded by JS -->
+  <div id="nearestSection" class="mt-5 d-none">
+    <h2 class="section-title mb-4">
+      <i class="bi bi-geo-alt-fill text-success me-2"></i>Nearest Centers
+    </h2>
+    <div class="row g-4" id="nearestGrid"></div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('locateBtn').addEventListener('click', () => {
+  if (!navigator.geolocation) {
+    alert('Geolocation is not supported by your browser.');
+    return;
+  }
+  const btn = document.getElementById('locateBtn');
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Locating…';
+  btn.disabled = true;
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const { latitude: lat, longitude: lon } = pos.coords;
+      // Reload page with coords
+      window.location.href = `/centers?lat=${lat}&lon=${lon}`;
+    },
+    err => {
+      btn.innerHTML = '<i class="bi bi-crosshair me-2"></i>Use My Location';
+      btn.disabled = false;
+      alert('Could not get location: ' + err.message);
+    },
+    { timeout: 10000 }
+  );
+});
+</script>
+{% endblock %}

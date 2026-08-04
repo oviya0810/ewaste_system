@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Login — EcoSort{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-5 col-lg-4">
+
+      <div class="auth-card">
+        <div class="auth-header text-center mb-4">
+          <div class="auth-icon mb-3">♻️</div>
+          <h1 class="h3 fw-bold">Welcome back</h1>
+          <p class="text-muted small">Sign in to continue to EcoSort</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}" novalidate>
+          <div class="mb-3">
+            <label class="form-label fw-medium" for="email">Email</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+              <input type="email" class="form-control" id="email" name="email"
+                     placeholder="you@email.com" required autocomplete="email"/>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-medium" for="password">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <input type="password" class="form-control" id="password" name="password"
+                     placeholder="••••••••" required autocomplete="current-password"/>
+              <button class="btn btn-outline-secondary" type="button" id="togglePwd" tabindex="-1">
+                <i class="bi bi-eye" id="eyeIcon"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 btn-lg fw-semibold">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+          </button>
+        </form>
+
+        <p class="text-center mt-4 text-muted small">
+          Don't have an account?
+          <a href="{{ url_for('register') }}" class="link-green fw-medium">Create one</a>
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('togglePwd').addEventListener('click', () => {
+    const pwd  = document.getElementById('password');
+    const icon = document.getElementById('eyeIcon');
+    if (pwd.type === 'password') {
+      pwd.type = 'text'; icon.className = 'bi bi-eye-slash';
+    } else {
+      pwd.type = 'password'; icon.className = 'bi bi-eye';
+    }
+  });
+</script>
+{% endblock %}
